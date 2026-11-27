@@ -1,0 +1,6 @@
+{
+  "name": "GCP Multi-VPC Architecture & Lab Explorer",
+  "description": "Interactive Google Cloud Multi-VPC networking architecture explorer, routing simulator, Terraform/gcloud IaC repository, and verified execution portfolio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

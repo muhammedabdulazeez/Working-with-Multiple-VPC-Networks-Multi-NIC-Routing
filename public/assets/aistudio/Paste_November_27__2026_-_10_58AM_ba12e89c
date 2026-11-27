@@ -1,0 +1,720 @@
+Overview
+
+In this lab, you create several VPC networks and VM instances and test connectivity across networks. Specifically, you create two custom mode networks (managementnet and privatenet) with firewall rules and VM instances, as shown in this network diagram:
+
+vm-appliance virtual machine connected to two vm instances, and management and privatenet networks
+
+The mynetwork network, its firewall rules, and two VM instances (mynet-notus-vm and mynet-us-vm) have already been created for you in this Google Skills project.
+Objectives
+
+In this lab, you learn how to perform the following tasks:
+
+    Create custom mode VPC networks with firewall rules
+    Create VM instances using Compute Engine
+    Explore the connectivity for VM instances across VPC networks
+    Create a VM instance with multiple network interfaces
+
+Setup and requirements
+
+For each lab, you get a new Google Cloud project and set of resources for a fixed time at no cost.
+
+    Click the Start Lab button. If you need to pay for the lab, a pop-up opens for you to select your payment method. On the right is the Lab setup and access panel with the following:
+        The Open Google Cloud console button
+        The temporary credentials (username and password) that you must use for this lab
+        Other information, if needed, to step through this lab
+
+    Note that the lab timer is located near the top of the page, showing the remaining time.
+
+    Click Open Google Cloud console (or right-click and select Open Link in Incognito Window if you are running the Chrome browser).
+
+    The lab spins up resources, and then opens another tab that shows the Sign in page.
+
+    Tip: Arrange the tabs in separate windows, side-by-side.
+    Note: If you see the Choose an account dialog, click Use Another Account.
+
+    If necessary, copy the Username below and paste it into the Sign in dialog.
+
+    "Username"
+
+    Copied!
+
+    You can also find the Username in the Lab setup and access panel.
+
+    Click Next.
+
+    Copy the Password below and paste it into the Welcome dialog.
+
+    "Password"
+
+    Copied!
+
+    You can also find the Password in the Lab setup and access panel.
+
+    Click Next.
+    Important: You must use the credentials the lab provides you. Do not use your Google Cloud account credentials.
+    Note: Using your own Google Cloud account for this lab may incur extra charges.
+
+    Click through the subsequent pages:
+        Accept the terms and conditions.
+        Do not add recovery options or two-factor authentication (because this is a temporary account).
+        Do not sign up for free trials.
+
+After a few moments, the Google Cloud console opens in this tab.
+Note: To view a menu with a list of Google Cloud products and services, click the Navigation menu at the top-left, or type the service or product name in the Search field. Navigation menu icon
+Task 1. Create custom mode VPC networks with firewall rules
+
+Create two custom networks, managementnet and privatenet, along with firewall rules to allow SSH, ICMP, and RDP ingress traffic.
+Create the managementnet network
+
+Create the managementnet network using the Cloud console.
+
+    In the Google Cloud console, in the Navigation menu (Navigation menu icon), click VPC Network > VPC networks.
+    Notice the default and mynetwork networks with their subnets.
+
+    Each Google Cloud project starts with the default network. In addition, the mynetwork network has been created for you as part of your network diagram.
+
+    Click Create VPC network.
+
+    For Name, type managementnet.
+
+    For Subnet creation mode, click Custom.
+
+    For New subnet, specify the following, and leave the remaining settings as their defaults:
+    Property 	Value (type value or select option as specified)
+    Name 	managementsubnet-us
+    Region 	<filled at lab start>
+    IPv4 range 	10.130.0.0/20
+
+    Click Done.
+
+    Click Equivalent command line.
+
+    These commands illustrate that networks and subnets can be created using the gcloud command line. You will create the privatenet network using these commands with similar parameters.
+
+    Click Close.
+
+    Click Create.
+
+Create the privatenet network
+
+Create the privatenet network using the gcloud command line.
+
+    In the Cloud console, click Activate Cloud Shell (Activate Cloud Shell icon).
+    If prompted, click Continue.
+    Run the following command to create the privatenet network:
+
+gcloud compute networks create privatenet --subnet-mode=custom
+
+Copied!
+
+    Run the following command to create the privatesubnet-us subnet:
+
+gcloud compute networks subnets create privatesubnet-us --network=privatenet --region="filled at lab start" --range=172.16.0.0/24
+
+Copied!
+
+    Run the following command to create the privatesubnet-notus subnet:
+
+gcloud compute networks subnets create privatesubnet-notus --network=privatenet --region="filled at lab start" --range=172.20.0.0/20
+
+Copied!
+
+    Run the following command to list the available VPC networks:
+
+gcloud compute networks list
+
+Copied!
+
+The output should look like this:
+
+NAME: default
+SUBNET_MODE: AUTO
+BGP_ROUTING_MODE: REGIONAL
+IPV4_RANGE:
+GATEWAY_IPV4:
+
+NAME: managementnet
+SUBNET_MODE: CUSTOM
+BGP_ROUTING_MODE: REGIONAL
+IPV4_RANGE:
+GATEWAY_IPV4:
+
+NAME: mynetwork
+SUBNET_MODE: AUTO
+BGP_ROUTING_MODE: REGIONAL
+IPV4_RANGE:
+GATEWAY_IPV4:
+
+NAME: privatenet
+SUBNET_MODE: CUSTOM
+BGP_ROUTING_MODE: REGIONAL
+IPV4_RANGE:
+GATEWAY_IPV4:
+
+Note: default and mynetwork are auto mode networks and create subnets in each region automatically. managementnet and privatenet are custom mode networks and start with no subnets, which gives you full control over subnet creation.
+
+    Run the following command to list the available VPC subnets (sorted by VPC network):
+
+gcloud compute networks subnets list --sort-by=NETWORK
+
+Copied!
+
+The output should look like this:
+
+NAME: default
+REGION: northamerica-south1
+NETWORK: default
+RANGE: 10.224.0.0/20
+STACK_TYPE: IPV4_ONLY
+IPV6_ACCESS_TYPE: 
+INTERNAL_IPV6_PREFIX: 
+EXTERNAL_IPV6_PREFIX: 
+
+NAME: default
+REGION: europe-north2
+NETWORK: default
+RANGE: 10.226.0.0/20
+STACK_TYPE: IPV4_ONLY
+IPV6_ACCESS_TYPE: 
+INTERNAL_IPV6_PREFIX: 
+EXTERNAL_IPV6_PREFIX: 
+
+NAME: managementsubnet-us
+REGION: us-east1
+NETWORK: managementnet
+RANGE: 10.130.0.0/20
+STACK_TYPE: IPV4_ONLY
+IPV6_ACCESS_TYPE: 
+INTERNAL_IPV6_PREFIX: 
+EXTERNAL_IPV6_PREFIX: 
+
+NAME: mynetwork
+REGION: us-central1
+NETWORK: mynetwork
+RANGE: 10.128.0.0/20
+STACK_TYPE: IPV4_ONLY
+IPV6_ACCESS_TYPE: 
+INTERNAL_IPV6_PREFIX: 
+EXTERNAL_IPV6_PREFIX: 
+
+NAME: mynetwork
+REGION: europe-west1
+NETWORK: mynetwork
+RANGE: 10.132.0.0/20
+STACK_TYPE: IPV4_ONLY
+IPV6_ACCESS_TYPE: 
+INTERNAL_IPV6_PREFIX: 
+EXTERNAL_IPV6_PREFIX: 
+
+NAME: mynetwork
+REGION: us-west1
+NETWORK: mynetwork
+RANGE: 10.138.0.0/20
+STACK_TYPE: IPV4_ONLY
+IPV6_ACCESS_TYPE: 
+INTERNAL_IPV6_PREFIX: 
+EXTERNAL_IPV6_PREFIX: 
+
+NAME: mynetwork
+REGION: asia-east1
+NETWORK: mynetwork
+RANGE: 10.140.0.0/20
+STACK_TYPE: IPV4_ONLY
+IPV6_ACCESS_TYPE: 
+INTERNAL_IPV6_PREFIX: 
+EXTERNAL_IPV6_PREFIX: 
+
+NAME: mynetwork
+REGION: us-east1
+NETWORK: mynetwork
+RANGE: 10.142.0.0/20
+STACK_TYPE: IPV4_ONLY
+IPV6_ACCESS_TYPE: 
+INTERNAL_IPV6_PREFIX: 
+EXTERNAL_IPV6_PREFIX: 
+
+NAME: mynetwork
+REGION: asia-northeast1
+NETWORK: mynetwork
+RANGE: 10.146.0.0/20
+STACK_TYPE: IPV4_ONLY
+IPV6_ACCESS_TYPE: 
+INTERNAL_IPV6_PREFIX: 
+EXTERNAL_IPV6_PREFIX: 
+
+NAME: mynetwork
+REGION: asia-southeast1
+NETWORK: mynetwork
+RANGE: 10.148.0.0/20
+STACK_TYPE: IPV4_ONLY
+IPV6_ACCESS_TYPE: 
+INTERNAL_IPV6_PREFIX: 
+EXTERNAL_IPV6_PREFIX: 
+
+NAME: mynetwork
+REGION: us-east4
+NETWORK: mynetwork
+RANGE: 10.150.0.0/20
+STACK_TYPE: IPV4_ONLY
+IPV6_ACCESS_TYPE: 
+INTERNAL_IPV6_PREFIX: 
+EXTERNAL_IPV6_PREFIX: 
+
+NAME: mynetwork
+REGION: australia-southeast1
+NETWORK: mynetwork
+RANGE: 10.152.0.0/20
+STACK_TYPE: IPV4_ONLY
+IPV6_ACCESS_TYPE: 
+INTERNAL_IPV6_PREFIX: 
+EXTERNAL_IPV6_PREFIX:
+
+Note: As expected, the default and mynetwork networks have subnets in each region, because they are auto mode networks. The managementnet and privatenet networks only have the subnets that you created, because they are custom mode networks.
+
+    In the Cloud console, in the Navigation menu (Navigation menu icon), click VPC Network > VPC networks.
+    Verify that the same networks and subnets are listed in the Cloud console.
+
+Create the firewall rules for managementnet
+
+Create firewall rules to allow SSH, ICMP, and RDP ingress traffic to VM instances on the managementnet network.
+
+    In the Cloud console, in the Navigation menu (Navigation menu icon), click VPC Network > Firewall.
+
+    Click Create firewall rule.
+
+    Specify the following, and leave the remaining settings as their defaults:
+    Property 	Value (type value or select option as specified)
+    Name 	managementnet-allow-icmp-ssh-rdp
+    Network 	managementnet
+    Targets 	All instances in the network
+    Source filter 	IPv4 Ranges
+    Source IPv4 ranges 	0.0.0.0/0
+    Protocols and ports 	Specified protocols and ports
+
+    For tcp, specify port 22.
+
+    Click Other protocols and enter icmp.
+
+Note: Make sure to include the /0 in the Source IPv4 ranges to specify all networks.
+
+    Click Equivalent command line.
+
+    These commands illustrate that firewall rules can also be created using the gcloud command line. You will create the privatenet's firewall rules using these commands with similar parameters.
+
+    Click Close.
+
+    Click Create.
+
+Create the firewall rules for privatenet
+
+Create the firewall rules for privatenet network using the gcloud command line.
+
+    Return to Cloud Shell. If necessary, click Activate Cloud Shell (Activate Cloud Shell icon).
+    Run the following command to create the privatenet-allow-icmp-ssh-rdp firewall rule:
+
+gcloud compute firewall-rules create privatenet-allow-icmp-ssh-rdp --direction=INGRESS --priority=1000 --network=privatenet --action=ALLOW --rules=icmp,tcp:22 --source-ranges=0.0.0.0/0
+
+Copied!
+
+The output should look like this:
+
+NAME: privatenet-allow-icmp-ssh-rdp
+NETWORK: privatenet
+DIRECTION: INGRESS
+PRIORITY: 1000
+ALLOW: icmp,tcp:22,tcp:3389
+DENY:
+DISABLED: False
+
+    Run the following command to list all the firewall rules (sorted by VPC network):
+
+gcloud compute firewall-rules list --sort-by=NETWORK
+
+Copied!
+
+The output should look like this:
+
+NAME                              NETWORK        DIRECTION  PRIORITY  ALLOW                         DENY
+default-allow-icmp                default        INGRESS    65534     icmp
+default-allow-internal            default        INGRESS    65534     tcp:0-65535,udp:0-65535,icmp
+default-allow-rdp                 default        INGRESS    65534     tcp:3389
+default-allow-ssh                 default        INGRESS    65534     tcp:22
+managementnet-allow-icmp-ssh-rdp  managementnet  INGRESS    1000      icmp,tcp:22,tcp:3389
+mynetwork-allow-icmp              mynetwork      INGRESS    1000      icmp
+mynetwork-allow-rdp               mynetwork      INGRESS    1000      tcp:3389
+mynetwork-allow-ssh               mynetwork      INGRESS    1000      tcp:22
+privatenet-allow-icmp-ssh-rdp     privatenet     INGRESS    1000      icmp,tcp:22,tcp:3389
+
+The firewall rules for mynetwork network have been created for you. You can define multiple protocols and ports in one firewall rule (privatenet and managementnet) or spread them across multiple rules (default and mynetwork).
+
+    In the Cloud console, on the Navigation menu (Navigation menu icon), click VPC Network > Firewall.
+    Verify that the same firewall rules are listed in the Cloud console.
+
+Click Check my progress to verify the objective.
+
+Create custom mode VPC networks with firewall rules
+Task 2. Create VM instances
+
+Create two VM instances:
+
+    managementnet-us-vm in managementsubnet-us
+    privatenet-us-vm in privatesubnet-us
+
+Create the managementnet-us-vm instance
+
+Create the managementnet-us-vm instance using the Cloud console.
+
+    In the Cloud console, in the Navigation menu (Navigation menu), click Compute Engine > VM instances.
+
+    mynet-us-vm and mynet-notus-vm have been created for you as part of your network diagram.
+
+    Click Create Instance.
+
+    Specify the following, and leave the remaining settings as their defaults:
+    Property 	Value (type value or select option as specified)
+    Name 	managementnet-us-vm
+    Region 	<filled at lab start>
+    Zone 	<filled at lab start>
+
+    In the left frame, click Machine configuration. Make sure the following values are selected: | Series | E2| | Machine type | 2vCPU (4 GB memory, e2-medium)|
+
+    In the left frame, click Networking.
+
+    For Network interfaces, click the dropdown icon to edit.
+
+    Specify the following, and leave the remaining settings as their defaults:
+    Property 	Value (type value or select option as specified)
+    Network 	managementnet
+    Subnetwork 	managementsubnet-us
+
+Note: The subnets available for selection are restricted to those in the selected region.
+
+    Click Done.
+
+    Click Equivalent Code.
+
+    This illustrates that VM instances can also be created using the gcloud command line. You will create the privatenet-us-vm instance using these commands with similar parameters.
+
+    Click Toggle panel "Equivalent code".
+
+    Click Create.
+
+Create the privatenet-us-vm instance
+
+Create the privatenet-us-vm instance using the gcloud command line.
+
+    Return to Cloud Shell. If necessary, click Activate Cloud Shell (Activate Cloud Shell icon).
+    Run the following command to create the privatenet-us-vm instance:
+
+gcloud compute instances create privatenet-us-vm --zone="filled at lab start" --machine-type=e2-medium --subnet=privatesubnet-us
+
+Copied!
+
+The output should look like this:
+
+NAME: privatenet-us-vm
+ZONE: "filled at lab start"
+MACHINE_TYPE: e2-medium
+PREEMPTIBLE:
+INTERNAL_IP: 172.16.0.2
+EXTERNAL_IP: 34.70.73.27
+STATUS: RUNNING
+
+    Run the following command to list all the VM instances (sorted by zone):
+
+gcloud compute instances list --sort-by=ZONE
+
+Copied!
+
+The output should look like this:
+
+NAME                 ZONE            MACHINE_TYPE   PREEMPTIBLE  INTERNAL_IP  EXTERNAL_IP     STATUS
+mynet-notus-vm          "filled at lab start"  e2-medium               10.132.0.2   35.205.124.164  RUNNING
+managementnet-us-vm  "filled at lab start"   e2-medium               10.130.0.2   35.226.20.87    RUNNING
+mynet-us-vm          "filled at lab start"   e2-medium               10.128.0.2   35.232.252.86   RUNNING
+privatenet-us-vm     "filled at lab start"   e2-medium               172.16.0.2   35.184.221.40   RUNNING
+
+    In the Cloud console, in the Navigation menu (Navigation menu icon), click Compute Engine > VM instances.
+    Verify that the VM instances are listed in the Cloud console.
+
+    For Columns, select Network.
+
+    There are three instances in the US and one instance that is not in the US. These instances are spread across three VPC networks (managementnet, mynetwork, and privatenet), with no instance in the same zone and network as another. In the next task, you explore the effect this has on internal connectivity.
+
+Click Check my progress to verify the objective.
+
+Create VM instances
+Task 3. Explore the connectivity between VM instances
+
+Explore the connectivity between the VM instances. Specifically, determine the effect of having VM instances in the same zone versus having instances in the same VPC network.
+Ping the external IP addresses
+
+Ping the external IP addresses of the VM instances to determine whether you can reach the instances from the public internet.
+
+    In the Cloud console, in the Navigation menu, click Compute Engine > VM instances.
+    Note the external IP addresses for mynet-notus-vm, managementnet-us-vm, and privatenet-us-vm.
+    For mynet-us-vm, click SSH to launch a terminal and connect.
+    To test connectivity to mynet-notus-vm's external IP, run the following command, replacing mynet-notus-vm's external IP:
+
+ping -c 3 <Enter mynet-notus-vm's external IP here>
+
+Copied!
+
+This should work!
+
+    To test connectivity to managementnet-us-vm's external IP, run the following command, replacing managementnet-us-vm's external IP:
+
+ping -c 3 <Enter managementnet-us-vm's external IP here>
+
+Copied!
+
+This should work!
+
+    To test connectivity to privatenet-us-vm's external IP, run the following command, replacing privatenet-us-vm's external IP:
+
+ping -c 3 <Enter privatenet-us-vm's external IP here>
+
+Copied!
+
+This should work!
+Note: You can ping the external IP address of all VM instances, even though they are in either a different zone or VPC network. This confirms that public access to those instances is only controlled by the ICMP firewall rules that you established earlier.
+Ping the internal IP addresses
+
+Ping the internal IP addresses of the VM instances to determine whether you can reach the instances from within a VPC network.
+
+Which instance(s) should you be able to ping from mynet-us-vm using internal IP addresses?
+check
+mynet-notus-vm
+privatenet-us-vm
+managementnet-us-vm
+
+    In the Cloud console, in the Navigation menu, click Compute Engine > VM instances.
+    Note the internal IP addresses for mynet-notus-vm, managementnet-us-vm, and privatenet-us-vm.
+    Return to the SSH terminal for mynet-us-vm.
+    To test connectivity to mynet-notus-vm's internal IP, run the following command, replacing mynet-notus-vm's internal IP:
+
+ping -c 3 <Enter mynet-notus-vm's internal IP here>
+
+Copied!
+Note: You can ping the internal IP address of mynet-notus-vm because it is on the same VPC network as the source of the ping (mynet-us-vm), even though both VM instances are in separate zones, regions, and continents!
+
+    To test connectivity to managementnet-us-vm's internal IP, run the following command, replacing managementnet-us-vm's internal IP:
+
+ping -c 3 <Enter managementnet-us-vm's internal IP here>
+
+Copied!
+Note: This should not work, as indicated by a 100% packet loss!
+
+    To test connectivity to privatenet-us-vm's internal IP, run the following command, replacing privatenet-us-vm's internal IP:
+
+ping -c 3 <Enter privatenet-us-vm's internal IP here>
+
+Copied!
+Note: This should not work either, as indicated by a 100% packet loss! You cannot ping the internal IP address of managementnet-us-vm and privatenet-us-vm because they are in separate VPC networks from the source of the ping (mynet-us-vm), even though they are all in the same zone.
+
+VPC networks are by default isolated private networking domains. However, no internal IP address communication is allowed between networks, unless you set up mechanisms such as VPC peering or VPN.
+Task 4. Create a VM instance with multiple network interfaces
+
+Every instance in a VPC network has a default network interface. You can create additional network interfaces attached to your VMs. Multiple network interfaces enable you to create configurations in which an instance connects directly to several VPC networks (up to 8 interfaces, depending on the instance's type).
+Create the VM instance with multiple network interfaces
+
+Create the vm-appliance instance with network interfaces in privatesubnet-us, managementsubnet-us, and mynetwork. The CIDR ranges of these subnets do not overlap, which is a requirement for creating a VM with multiple network interface controllers (NICs).
+
+    In the Cloud console, in the Navigation menu, click Compute Engine > VM instances.
+
+    Click Create instance.
+
+    Specify the following, and leave the remaining settings as their defaults:
+    Property 	Value (type value or select option as specified)
+    Name 	vm-appliance
+    Region 	<filled at lab start>
+    Zone 	<filled at lab start>
+
+    In the left frame, click Machine configuration.
+
+    Make sure that the following values are selected. | Series | E2| | Machine type | 4vCPUs (16 GB memory, e2-standard-4)|
+
+Note: The number of interfaces allowed in an instance is dependent on the instance's machine type and the number of vCPUs. The e2-standard-4 allows up to 4 network interfaces. Learn more about determining the number allowed interfaces from the Creating instances with multiple network interfaces guide.
+
+    In the left frame, click Networking.
+
+    For Network interfaces, click the dropdown icon to edit.
+
+    Specify the following, and leave the remaining settings as their defaults:
+    Property 	Value (type value or select option as specified)
+    Network 	privatenet
+    Subnetwork 	privatesubnet-us
+
+    Click Done.
+
+    Click Add a network interface.
+
+    Specify the following, and leave the remaining settings as their defaults:
+    Property 	Value (type value or select option as specified)
+    Network 	managementnet
+    Subnetwork 	managementsubnet-us
+
+    Click Done.
+
+    Click Add a network interface.
+
+    Specify the following, and leave the remaining settings as their defaults:
+    Property 	Value (type value or select option as specified)
+    Network 	mynetwork
+    Subnetwork 	mynetwork
+
+    Click Done.
+
+    Click Create.
+
+Explore the network interface details
+
+Explore the network interface details of vm-appliance within the Cloud console and within the VM's terminal.
+
+    In the Cloud console, in the Navigation menu, click Compute Engine > VM instances.
+    To open the Network interface details page, in the Internal IP address of vm-appliance, click nic0.
+    Verify that nic0 is attached to privatesubnet-us, is assigned an internal IP address within that subnet (172.16.0.0/24), and has applicable firewall rules.
+    Click nic0 and select nic1.
+    Verify that nic1 is attached to managementsubnet-us, is assigned an internal IP address within that subnet (10.130.0.0/20), and has applicable firewall rules.
+    Click nic1 and select nic2.
+    Verify that nic2 is attached to mynetwork, is assigned an internal IP address within that subnet (10.128.0.0/20), and has applicable firewall rules. The subnet shown may differ depending on the region selected during VM creation.
+
+Note: Each network interface has its own internal IP address so that the VM instance can communicate with those networks.
+
+    In the Cloud console, in the Navigation menu, click Compute Engine > VM instances.
+    For vm-appliance, click SSH to launch a terminal and connect.
+    Run the following command to list the network interfaces within the VM instance:
+
+sudo ifconfig
+
+Copied!
+
+The output should look like this:
+
+ens4: flags=4163<up>  mtu 1460
+        inet 172.16.0.3  netmask 255.255.255.255  broadcast 0.0.0.0
+        inet6 fe80::4001:acff:fe10:3  prefixlen 64  scopeid 0x20<link>
+        ether 42:01:ac:10:00:03  txqueuelen 1000  (Ethernet)
+        RX packets 99  bytes 24688 (24.1 KiB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 109  bytes 20015 (19.5 KiB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+ens5: flags=4163<up>  mtu 1460
+        inet 10.130.0.3  netmask 255.255.255.255  broadcast 0.0.0.0
+        inet6 fe80::4001:aff:fe82:3  prefixlen 64  scopeid 0x20<link>
+        ether 42:01:0a:82:00:03  txqueuelen 1000  (Ethernet)
+        RX packets 585  bytes 137966 (134.7 KiB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 566  bytes 52713 (51.4 KiB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+ens6: flags=4163<up>  mtu 1460
+        inet 10.142.0.3  netmask 255.255.255.255  broadcast 0.0.0.0
+        inet6 fe80::4001:aff:fe8e:3  prefixlen 64  scopeid 0x20<link>
+        ether 42:01:0a:8e:00:03  txqueuelen 1000  (Ethernet)
+        RX packets 19  bytes 4182 (4.0 KiB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 36  bytes 3615 (3.5 KiB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+lo: flags=73<up>  mtu 65536
+        inet 127.0.0.1  netmask 255.0.0.0
+        inet6 ::1  prefixlen 128  scopeid 0x10<host>
+        loop  txqueuelen 1000  (Local Loopback)
+        RX packets 8  bytes 868 (868.0 B)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 8  bytes 868 (868.0 B)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+</host></up></up></up></up>
+
+Note: The sudo ifconfig command lists a Linux VM's network interfaces with the internal IP addresses for each interface.
+Explore the network interface connectivity
+
+Demonstrate that the vm-appliance instance is connected to privatesubnet-us, managementsubnet-us, and mynetwork by pinging VM instances on those subnets.
+
+Which instance(s) should you be able to ping from vm-appliance using internal IP addresses?
+check
+privatenet-us-vm
+check
+managementnet-us-vm
+mynet-notus-vm
+check
+mynet-us-vm
+
+    In the Cloud console, in the Navigation menu, click Compute Engine > VM instances.
+    Note the internal IP addresses for privatenet-us-vm, managementnet-us-vm, mynet-us-vm, and mynet-notus-vm.
+    Return to the SSH terminal for vm-appliance.
+    To test connectivity to privatenet-us-vm's internal IP, run the following command, replacing privatenet-us-vm's internal IP:
+
+ping -c 3 <Enter privatenet-us-vm's internal IP here>
+
+Copied!
+
+This works!
+
+    Repeat the same test by running the following:
+
+ping -c 3 privatenet-us-vm
+
+Copied!
+Note: You can ping privatenet-us-vm by its name because VPC networks have an internal DNS service that allows you to address instances by their DNS names instead of their internal IP addresses. When an internal DNS query is made with the instance hostname, it resolves to the primary interface (nic0) of the instance. Therefore, this only works for privatenet-us-vm in this case.
+
+    To test connectivity to managementnet-us-vm's internal IP, run the following command, replacing managementnet-us-vm's internal IP:
+
+ping -c 3 <Enter managementnet-us-vm's internal IP here>
+
+Copied!
+
+This works!
+
+    To test connectivity to mynet-us-vm's internal IP, run the following command, replacing mynet-us-vm's internal IP:
+
+ping -c 3 <Enter mynet-us-vm's internal IP here>
+
+Copied!
+
+This works!
+
+    To test connectivity to mynet-notus-vm's internal IP, run the following command, replacing mynet-notus-vm's internal IP:
+
+ping -c 3 <Enter mynet-notus-vm's internal IP here>
+
+Copied!
+Note: This does not work! In a multiple interface instance, every interface gets a route for the subnet that it is in. In addition, the instance gets a single default route that is associated with the primary interface ens4. Unless manually configured otherwise, any traffic leaving an instance for any destination other than a directly connected subnet will leave the instance via the default route on ens4.
+
+    To list the routes for vm-appliance instance, run the following command:
+
+ip route
+
+Copied!
+
+The output should look like this example:
+
+default via 172.16.0.1 dev ens4 proto dhcp src 172.16.0.3 metric 100
+10.130.0.0/20 via 10.130.0.1 dev ens5
+10.130.0.0/20 via 10.130.0.1 dev ens5 proto dhcp src 10.130.0.3 metric 100
+10.130.0.1 dev ens5 scope link
+10.130.0.1 dev ens5 proto dhcp scope link src 10.130.0.3 metric 100
+10.142.0.0/20 via 10.142.0.1 dev ens6
+10.142.0.0/20 via 10.142.0.1 dev ens6 proto dhcp src 10.142.0.3 metric 100
+10.142.0.1 dev ens6 scope link
+10.142.0.1 dev ens6 proto dhcp scope link src 10.142.0.3 metric 100
+169.254.169.254 dev ens5 proto dhcp scope link src 10.130.0.3 metric 100
+169.254.169.254 dev ens6 proto dhcp scope link src 10.142.0.3 metric 100
+169.254.169.254 via 172.16.0.1 dev ens4 proto dhcp src 172.16.0.3 metric 100
+172.16.0.0/24 via 172.16.0.1 dev ens4 proto dhcp src 172.16.0.3 metric 100
+172.16.0.1 dev ens4 proto dhcp scope link src 172.16.0.3 metric 100
+
+Note: The primary interface ens4 gets the default route (default via 172.16.0.1 dev ens4), and all three interfaces, ens4, ens5, and ens6, get routes for their respective subnets. Because the subnet of mynet-notus-vm (10.132.0.0/20) is not included in this routing table, the ping to that instance leaves vm-appliance on ens4 (which is on a different VPC network).
+
+Learn more about how you can change this behavior by configuring policy routing from the Creating instances with multiple network interfaces guide.
+
+Click Check my progress to verify the objective.
+
+Create the VM instance with multiple network interfaces
+Review
+
+In this lab, you created several custom mode VPC networks, firewall rules, and VM instances using the Cloud console and the gcloud command line. Then you tested the connectivity across VPC networks, which worked when pinging external IP addresses but not when pinging internal IP addresses. Thus you created a VM instance with three network interfaces and verified internal connectivity for VM instances that are on the subnets that are attached to the multiple interface VM.
+End your lab
+
