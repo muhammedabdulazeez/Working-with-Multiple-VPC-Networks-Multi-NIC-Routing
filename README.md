@@ -1,6 +1,6 @@
-# GCP Multi-VPC Networking & Multi-NIC Appliance Lab
+# Working with Multiple VPC Networks & Multi-NIC Routing
 
-An architecture portfolio, interactive network explorer, and reproducible Infrastructure-as-Code (IaC) repository documenting the **Google Cloud Working with Multiple VPC Networks** lab (`qwiklabs-gcp-01-e4e3535667ca`).
+An architecture portfolio, interactive network explorer, and reproducible Infrastructure-as-Code (IaC) repository by **Muhammed Abdulazeez** (`muhammedabdulazeez/working-with-multiple-vpc-networks-multi-nic-routing`) documenting the **Google Cloud Working with Multiple VPC Networks** lab (`qwiklabs-gcp-01-e4e3535667ca`).
 
 ## Architecture Overview
 

@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Copy, Check, Download, GitBranch } from 'lucide-react';
 
-const README_SOURCE = `# GCP Multi-VPC Networking & Multi-NIC Appliance Lab
+const README_SOURCE = `# Working with Multiple VPC Networks & Multi-NIC Routing
 
-An architecture portfolio, interactive network explorer, and reproducible Infrastructure-as-Code (IaC) repository documenting the **Google Cloud Working with Multiple VPC Networks** lab (\`qwiklabs-gcp-01-e4e3535667ca\`).
+An architecture portfolio, interactive network explorer, and reproducible Infrastructure-as-Code (IaC) repository by **Muhammed Abdulazeez** (\`muhammedabdulazeez/working-with-multiple-vpc-networks-multi-nic-routing\`) documenting the **Google Cloud Working with Multiple VPC Networks** lab (\`qwiklabs-gcp-01-e4e3535667ca\`).
 
 ## Architecture Overview
 
@@ -104,9 +104,9 @@ resource "google_compute_instance" "vm_appliance" {
 
 const GIT_COMMANDS = `git init
 git add .
-git commit -m "Add GCP Multi-VPC Networking lab explorer, IaC scripts, and verification captures"
+git commit -m "Add working-with-multiple-vpc-networks-multi-nic-routing explorer and lab captures"
 git branch -M main
-git remote add origin https://github.com/<your-username>/gcp-multi-vpc-lab.git
+git remote add origin https://github.com/muhammedabdulazeez/working-with-multiple-vpc-networks-multi-nic-routing.git
 git push -u origin main`;
 
 export function downloadTextFile(filename: string, content: string) {

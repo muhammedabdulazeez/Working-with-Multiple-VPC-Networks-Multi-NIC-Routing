@@ -85,6 +85,9 @@ export interface ScreenshotItem {
 export const LAB_METADATA = {
   projectId: 'qwiklabs-gcp-01-e4e3535667ca',
   studentHandle: 'student-01-13b487927a6c',
+  authorName: 'Muhammed Abdulazeez',
+  githubUser: 'muhammedabdulazeez',
+  repoName: 'working-with-multiple-vpc-networks-multi-nic-routing',
   labTitle: 'Working with multiple VPC networks',
   dateLabel: 'Nov 27, 2026',
   primaryRegion: 'us-central1',

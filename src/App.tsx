@@ -6,8 +6,9 @@ import { EvidenceGallery } from './components/EvidenceGallery';
 import { RepoDocsView, downloadTextFile } from './components/RepoDocsView';
 import { LAB_METADATA, VPC_NETWORKS, VM_INSTANCES, FIREWALL_RULES, LAB_SCREENSHOTS } from './data/labData';
 
-const QUICK_README = `# GCP Multi-VPC Networking & Multi-NIC Appliance Lab
+const QUICK_README = `# Working with Multiple VPC Networks & Multi-NIC Routing
 
+Author: ${LAB_METADATA.authorName} (${LAB_METADATA.githubUser}/${LAB_METADATA.repoName})
 Project ID: ${LAB_METADATA.projectId}
 Primary Region / Zone: ${LAB_METADATA.primaryRegion} (${LAB_METADATA.primaryZone})
 Secondary Region / Zone: ${LAB_METADATA.secondaryRegion} (${LAB_METADATA.secondaryZone})
@@ -97,11 +98,11 @@ export function App() {
             <div className="lg:col-span-7 flex flex-col justify-between">
               <div>
                 <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  <span className="font-mono">{LAB_METADATA.projectId}</span>
+                  <span className="font-medium text-slate-700">{LAB_METADATA.authorName}</span>
                   <span aria-hidden="true">·</span>
-                  <span>
-                    {LAB_METADATA.primaryRegion} &amp; {LAB_METADATA.secondaryRegion}
-                  </span>
+                  <span className="font-mono">{LAB_METADATA.repoName}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono">{LAB_METADATA.projectId}</span>
                   <span aria-hidden="true">·</span>
                   <span>{LAB_METADATA.dateLabel}</span>
                 </div>
@@ -218,8 +219,11 @@ export function App() {
       <footer className="mt-16 border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div>
-            GCP Multi-VPC Networking Lab · Project{' '}
-            <span className="font-mono text-slate-700">{LAB_METADATA.projectId}</span>
+            {LAB_METADATA.authorName} ·{' '}
+            <span className="font-mono text-slate-700">
+              {LAB_METADATA.githubUser}/{LAB_METADATA.repoName}
+            </span>{' '}
+            · <span className="font-mono text-slate-700">{LAB_METADATA.projectId}</span>
           </div>
           <div className="flex items-center gap-4">
             <a href="#topology" className="hover:text-slate-900">
