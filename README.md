@@ -50,6 +50,12 @@ npm run dev
 
 Open `http://localhost:3000` to inspect the interactive VPC topology, simulate internal/external connectivity paths, review firewall rules and routing tables, and browse all 40 execution screenshots.
 
+## Deploying to Vercel
+
+1. Push this repository to GitHub.
+2. Open [vercel.com/new](https://vercel.com/new) and import the GitHub repository.
+3. Vercel automatically detects **Vite** (`vercel.json` sets `npm run build` and `dist`). Click **Deploy**—no environment variables are required.
+
 ## Provisioning in Google Cloud
 
 ```bash
